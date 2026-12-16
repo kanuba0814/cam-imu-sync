@@ -1,5 +1,7 @@
 # cam-imu-sync · 单目-惯性 SLAM 的相机 / IMU 确定性时间同步
 
+[![tests](https://github.com/kanuba0814/cam-imu-sync/actions/workflows/test.yml/badge.svg)](https://github.com/kanuba0814/cam-imu-sync/actions/workflows/test.yml)
+
 实验室项目（2026.02 – 2026.05）。硬件是 USB 相机（640×480 @ 30 fps）加 Yesense H30 IMU（200 Hz），软件栈为 ROS 2 Humble、usb_cam、yesense_ros2 和 ORB-SLAM3，用 Kalibr 做 IMU-相机标定。
 
 ## 问题与结果
@@ -20,7 +22,7 @@
 
 完整的迭代过程和全部标定数据见 [`workspace/report/imu_cam_deterministic_sync_report.md`](workspace/report/imu_cam_deterministic_sync_report.md)。
 
-另外修复了 ORB-SLAM3 ROS 2 封装在 bag 回放中频繁 reset 的问题：延长 IMU 初始化窗口、预热期扣除陀螺零偏、加入图像队列和位姿质量门控。这部分在同账号下的 `ORB_SLAM3_ROS2` fork 仓库中，每一项都按“假设 → 修改 → 回放验证”单独提交，过程记录在 `debug_runs/fix_until_stable/`。
+后续在 ORB-SLAM3 回放中排查频繁 reset。最初的做法是在封装层不断加门控，迭代了 165 次都没有改善；后来回到 ORB-SLAM3 源码，才找到真正的原因：单目初始化器硬性要求中位视差 ≥ 1.0 px，而那段 bag 前约 84 s 的视差只有 0.02–0.49 px，封装层的任何门控都改变不了这一点。这条弯路和最终结论都记在 [`debug_runs/fix_until_stable/200_root_cause_correction_and_deprecation.md`](debug_runs/fix_until_stable/200_root_cause_correction_and_deprecation.md)，相应的修复在 [ORB_SLAM3_ROS2](https://github.com/kanuba0814/ORB_SLAM3_ROS2) fork 中。
 
 ## 目录
 
@@ -39,8 +41,7 @@ workspace/goal/            给 Agent 的 ORB-SLAM3 排查目标说明
 ## 运行测试
 
 ```bash
-cd src/cam_imu_sync
-python3 -m pytest test/test_sync_manager.py test/test_fixed_rate_resampler.py   # 48 passed
+bash scripts/ci-tests.sh   # 同步逻辑 48 个用例，不需要 ROS；CI 跑的就是这一组
 ```
 
 完整构建需要 ROS 2 Humble：`colcon build --packages-select cam_imu_sync imu_tf_broadcaster`。
@@ -49,11 +50,9 @@ python3 -m pytest test/test_sync_manager.py test/test_fixed_rate_resampler.py   
 
 - 工作区规则写在 [`workspace/AGENTS.md`](workspace/AGENTS.md) 和 [`workspace/CLAUDE.md`](workspace/CLAUDE.md)：ROS 包只能在指定容器里构建和测试，lint 失败视为阻塞，每个提交只做一件事，并且必须附上实际运行过的验证命令。
 - 排查 ORB-SLAM3 时，我先把目标和验收条件写成 [`workspace/goal/orbDebugGoalV2.md`](workspace/goal/orbDebugGoalV2.md)，再让 Agent 按“假设 → 修改 → 回放验证”循环推进。某条假设被证伪后，结论也会写回文档（例如 `docs: deprecate fix_until_stable iteration; record real root cause`）。
-- `claude_modify` 分支保留了 Agent 生成的最初工作区基线，便于和后续人工修正对照。
 
-## 分支
+## 开发历史
 
-- `main`：Phase 1A 模块化同步实现、报告和标定结果
-- `feat/cam-imu-sync-resampled-imu`：固定频率重采样 IMU 实验
-- `wip/single-node-sync`：发布时工作区中的简化单文件版本（排查 ORB-SLAM3 时使用），未合入 main
-- `claude_modify`：Agent 生成的初始基线
+`main` 是按日期排列的 11 个里程碑：v1 延迟同步（03-29）→ steady clock 时间线分析（04-24）→ 固定频率重采样和单元测试（05-13）→ ORB-SLAM3 回放排查，包括被否掉的假设（05-14 至 05-15）→ 根因修正（05-15）→ 标定结果和报告（09-28）。
+
+`archive/wip-single-node-sync` 标签保留了发布时工作区里的简化单文件版本，它没有合进主线。
