@@ -17,3 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pipx run ruff==0.14.0 check .
+  ros-humble:
+    # node parameter/config tests that need rclpy
+    runs-on: ubuntu-24.04
+    container: ros:humble-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          apt-get update -qq && apt-get install -y -qq python3-pytest
+          cd src/cam_imu_sync && PYTHONPATH=$PWD:$PYTHONPATH python3 -m pytest -q test/test_sync_node_config.py

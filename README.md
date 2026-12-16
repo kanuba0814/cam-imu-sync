@@ -46,7 +46,7 @@ workspace/goal/            给 Agent 的 ORB-SLAM3 排查目标说明
 bash scripts/ci-tests.sh   # 同步逻辑 48 个用例 + 表格复算 3 个用例，不需要 ROS
 ```
 
-完整构建需要 ROS 2 Humble：`colcon build --packages-select cam_imu_sync imu_tf_broadcaster`。
+节点配置测试（8 个，需要 rclpy）在 CI 的 `ros:humble` 容器里单独运行。完整构建需要 ROS 2 Humble：`colcon build --packages-select cam_imu_sync imu_tf_broadcaster`。
 
 ## 与 AI Agent 的协作方式
 
