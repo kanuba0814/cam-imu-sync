@@ -18,9 +18,9 @@
 |---|:---:|:---:|:---:|:---:|
 | bag 数 / 启动次数 | 11 / ~6 | 4 / 4 | 18 / 7 | **10 / 5** |
 | 跨启动 timeshift 极差 | ~972 ms | ~191 ms | 924.6 ms | **2.48 ms** |
-| timeshift 标准差 | — | — | 251 ms | **0.74 ms** |
+| timeshift 标准差 | 342 ms | 80 ms | 251 ms | **0.74 ms** |
 
-这些数字可以用 `workspace/kalibr/config/` 下的 Kalibr 输出重新计算。需要说明的是，它们衡量的是每次启动之间 timeshift 估计值的离散程度；Phase 1A 的平均 timeshift 约为 −15.7 ms，所以 2.48 ms 不是绝对同步误差。
+这张表由 `python3 scripts/timeshift_stats.py` 从 `workspace/kalibr/config/` 下的 Kalibr 输出直接算出，`tests/test_timeshift_stats.py` 在 CI 里逐项核对（04、06 两次录制的输出里没有 timeshift 字段，不计入）。需要说明的是，它们衡量的是每次启动之间 timeshift 估计值的离散程度；Phase 1A 的平均 timeshift 约为 −15.7 ms，所以 2.48 ms 不是绝对同步误差。
 
 完整的迭代过程和全部标定数据见 [`workspace/report/imu_cam_deterministic_sync_report.md`](workspace/report/imu_cam_deterministic_sync_report.md)。
 
@@ -43,7 +43,7 @@ workspace/goal/            给 Agent 的 ORB-SLAM3 排查目标说明
 ## 运行测试
 
 ```bash
-bash scripts/ci-tests.sh   # 同步逻辑 48 个用例，不需要 ROS；CI 跑的就是这一组
+bash scripts/ci-tests.sh   # 同步逻辑 48 个用例 + 表格复算 3 个用例，不需要 ROS
 ```
 
 完整构建需要 ROS 2 Humble：`colcon build --packages-select cam_imu_sync imu_tf_broadcaster`。
