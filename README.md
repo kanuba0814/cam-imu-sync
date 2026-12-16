@@ -26,6 +26,8 @@
 
 后续在 ORB-SLAM3 回放中排查频繁 reset。最初的做法是在封装层不断加门控，排障记录一直编到第 165 号（假设、证据、工具修改和审计混在一起，其中 64–89 号没有公开），回放仍然不稳定。后来回到 ORB-SLAM3 本身看：那段 bag 开头约 84 s 相机几乎没有运动，单目初始化反复失败，封装层的门控改变不了这一点。这是目前的根因判断，具体阈值和 reset 调用路径之间的对应关系还没有逐行核实。这条弯路和结论都记在 [`debug_runs/fix_until_stable/200_root_cause_correction_and_deprecation.md`](debug_runs/fix_until_stable/200_root_cause_correction_and_deprecation.md)，相应的修复在 [ORB_SLAM3_ROS2](https://github.com/kanuba0814/ORB_SLAM3_ROS2) fork 中。
 
+源码核对（子模块固定版本 `331cc02`）：两视图初始化要求视差大于 `minParallax = 1.0`，单位是**角度**（`src/TwoViewReconstruction.cc:116`，第 895 行用 `acos(...)*180/π` 计算），原根因文档写成了 “1.0 px”，单位写错了；IMU 单目模式下，参考帧超过 1.0 s 还没完成初始化就会被丢弃重来（`src/Tracking.cc:2503`）。日志里那组 0.02–0.49 的视差值是否同样以度为单位，还没有核实。
+
 ## 目录
 
 ```text
