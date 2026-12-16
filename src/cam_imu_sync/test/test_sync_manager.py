@@ -16,13 +16,11 @@ backward compat but do NOT influence sync outcomes.
 from __future__ import annotations
 
 import dataclasses
-import types
-from typing import Any
 
 import pytest
 
 from cam_imu_sync.fixed_rate_resampler import FixedRateImuResampler
-from cam_imu_sync.models import SyncConfig, SyncState, SyncStats
+from cam_imu_sync.models import SyncConfig, SyncState
 from cam_imu_sync.sync_manager import SyncManager, SyncBatch
 
 

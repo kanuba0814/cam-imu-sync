@@ -152,7 +152,7 @@ def convert_ros1(input_bag: str, output_bag: str, target_encoding: str,
     """读取 ROS 1 bag，转换图像编码并写入新 bag。"""
     try:
         import rosbag
-        from sensor_msgs.msg import Image as ImageMsg
+        from sensor_msgs.msg import Image as ImageMsg  # noqa: F401 -- availability check
     except ImportError as e:
         print(f"错误: 缺少 ROS 1 依赖: {e}", file=sys.stderr)
         print("请在 ROS 1 环境中运行此脚本 (source /opt/ros/noetic/setup.bash)",

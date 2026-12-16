@@ -36,7 +36,6 @@ batch_convert_bags.py
 
 import argparse
 import glob
-import os
 import shutil
 import subprocess
 import sys
